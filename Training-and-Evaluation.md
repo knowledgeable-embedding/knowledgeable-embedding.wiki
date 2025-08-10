@@ -1,0 +1,140 @@
+The training and evaluation of KPR also depend on the preprocessed data generated in the [Building Entity Linker and Entity Embeddings from Wikipedia](https://github.com/knowledgeable-embedding/knowledgeable-embedding/wiki/Building-Entity-Linker-and-Entity-Embeddings-from-Wikipedia) page.
+
+## Preprocessing Datasets
+
+```bash
+WIKIPEDIA_QA_DATA_DIR=data/wikipedia_qa
+
+bash scripts/wikipedia_qa/download.sh
+
+for dataset_name in "nq" "trivia" "webquestions" "curatedtrec"; do
+  python scripts/wikipedia_qa/build_training_dataset.py \
+    --dataset_file ${WIKIPEDIA_QA_DATA_DIR}/biencoder-${dataset_name}-train.json \
+    --output_dir ${WIKIPEDIA_QA_DATA_DIR}/train_${dataset_name} \
+    --top_positive_only
+
+  python scripts/wikipedia_qa/preprocess_queries.py \
+    --dataset_file ${WIKIPEDIA_QA_DATA_DIR}/biencoder-${dataset_name}-train.json \
+    --output_dir ${WIKIPEDIA_QA_DATA_DIR}/queries_${dataset_name}_train
+done
+
+for dataset_name in "nq" "trivia"; do
+  python scripts/wikipedia_qa/preprocess_test_queries.py \
+    --dataset_file ${WIKIPEDIA_QA_DATA_DIR}/${dataset_name}-test.qa.csv \
+    --output_dir ${WIKIPEDIA_QA_DATA_DIR}/queries_${dataset_name}_test
+done
+
+python scripts/wikipedia_qa/preprocess_entity_questions.py \
+  --dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/entity_questions/test \
+  --output_dir ${WIKIPEDIA_QA_DATA_DIR}/queries_entity_questions_test
+
+python scripts/wikipedia_qa/preprocess_passages.py \
+  --passages_file ${WIKIPEDIA_QA_DATA_DIR}/psgs_w100.tsv \
+  --output_dir ${WIKIPEDIA_QA_DATA_DIR}/passages
+```
+
+## Annotating Entities and Tokenizing Datasets
+
+```bash
+for dataset_name in "nq" "trivia" "webquestions" "curatedtrec"; do
+  python scripts/annotate_entities.py \
+    --dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/queries_${dataset_name}_train \
+    --output_dir ${WIKIPEDIA_QA_DATA_DIR}/annotated/queries_${dataset_name}_train \
+    --entity_linker dictionary \
+    --dictionary_path ${ENTITY_LINKER_DIR}
+  
+  python scripts/tokenize_dataset.py \
+    --preprocessed_dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/annotated/queries_${dataset_name}_train \
+    --output_dir ${WIKIPEDIA_QA_DATA_DIR}/tokenized/queries_${dataset_name}_train \
+    --model_name_or_path ${BASE_MODEL_NAME} \
+    --entity_vocab_file ${WIKIPEDIA_DATA_DIR}/entity_vocab.tsv
+done
+
+for dataset_name in "nq" "trivia" "entity_questions"; do
+  python scripts/annotate_entities.py \
+    --dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/queries_${dataset_name}_test \
+    --output_dir ${WIKIPEDIA_QA_DATA_DIR}/annotated/queries_${dataset_name}_test \
+    --entity_linker dictionary \
+    --dictionary_path ${ENTITY_LINKER_DIR}
+  
+  python scripts/tokenize_dataset.py \
+    --preprocessed_dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/annotated/queries_${dataset_name}_test \
+    --output_dir ${WIKIPEDIA_QA_DATA_DIR}/tokenized/queries_${dataset_name}_test \
+    --model_name_or_path ${BASE_MODEL_NAME} \
+    --entity_vocab_file ${WIKIPEDIA_DATA_DIR}/entity_vocab.tsv
+done
+
+python scripts/annotate_entities.py \
+  --dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/passages \
+  --output_dir ${WIKIPEDIA_QA_DATA_DIR}/annotated/passages \
+  --entity_linker dictionary \
+  --dictionary_path ${ENTITY_LINKER_DIR}
+
+python scripts/tokenize_dataset.py \
+  --preprocessed_dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/annotated/passages \
+  --output_dir ${WIKIPEDIA_QA_DATA_DIR}/tokenized/passages \
+  --model_name_or_path ${BASE_MODEL_NAME} \
+  --entity_vocab_file ${WIKIPEDIA_DATA_DIR}/entity_vocab.tsv
+```
+
+## Training
+
+```bash
+export MODEL_OUTPUT_DIR="outputs"
+
+accelerate launch \
+  --num_processes ${NUM_GPUS} \
+  --num_machines 1 \
+  --use_deepspeed \
+  --zero_stage 3 \
+  --mixed_precision fp16 \
+  src/kembed/bi_encoder/train.py \
+  --fp16 \
+  --output_dir ${MODEL_OUTPUT_DIR} \
+  --per_device_train_batch_size 16 \
+  --learning_rate 2e-5 \
+  --num_train_epochs 40 \
+  --warmup_ratio 0.1 \
+  --lr_scheduler_type linear \
+  --dataloader_num_workers 8 \
+  --model_name_or_path ${BASE_MODEL_NAME} \
+  --entity_vocab_file ${WIKIPEDIA_DATA_DIR}/entity_vocab.tsv \
+  --entity_embedding_dir ${ENTITY_EMBEDDING_DIR} \
+  --training_dataset_dir "${WIKIPEDIA_QA_DATA_DIR}/train_*" \
+  --query_dataset_dir "${WIKIPEDIA_QA_DATA_DIR}/tokenized/queries_*_train" \
+  --passage_dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/tokenized/passages
+```
+
+## Evaluation
+
+```bash
+export EMBEDDING_DIR=embeddings
+
+accelerate launch \
+  --num_processes ${NUM_GPUS} \
+  --num_machines 1 \
+  scripts/encode_dataset.py \
+  --model_name_or_path ${MODEL_OUTPUT_DIR} \
+  --dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/tokenized/passages \
+  --output_dir "${EMBEDDING_DIR}/passages" \
+  --max_len 256
+
+for dataset_name in "nq" "trivia" "entity_questions"; do
+  accelerate launch \
+    --num_processes ${NUM_GPUS} \
+    --num_machines 1 \
+    scripts/encode_dataset.py \
+    --model_name_or_path ${MODEL_OUTPUT_DIR} \
+    --dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/tokenized/queries_${dataset_name}_test \
+    --output_dir ${EMBEDDING_DIR}/queries_${dataset_name}_test \
+    --max_len 32
+
+  python scripts/evaluate.py \
+    --query_embedding_file "${EMBEDDING_DIR}/queries_${dataset_name}_test/embeddings_*.pt" \
+    --passage_embedding_file "${EMBEDDING_DIR}/passages/embeddings_*.pt" \
+    --query_dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/queries_${dataset_name}_test \
+    --passage_dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/passages \
+    --mode "qa" \
+    --k 100
+done
+```
