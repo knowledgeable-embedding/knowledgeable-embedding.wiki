@@ -1,4 +1,4 @@
-## Preprocessing Wikipedia and Wikidata
+## Downloading Wikipedia and Wikidata
 
 ```bash
 # Directory to store Wikipedia data
@@ -7,6 +7,16 @@ WIKIPEDIA_DATA_DIR="data/wikipedia"
 # Directory to store Wikidata data
 WIKIDATA_DATA_DIR="data/wikidata"
 
+# Download the latest Wikipedia and Wikidata dumps
+mkdir -p ${WIKIPEDIA_DATA_DIR}
+wget -P ${WIKIPEDIA_DATA_DIR} https://dumps.wikimedia.org/enwiki/latest/enwiki-latest-pages-articles-multistream.xml.bz2
+mkdir -p ${WIKIDATA_DATA_DIR}
+wget -P ${WIKIDATA_DATA_DIR} https://dumps.wikimedia.org/wikidatawiki/entities/latest-all.json.bz2
+```
+
+## Preprocessing Wikipedia and Wikidata
+
+```bash
 # Maximum number of worker processes
 MAX_WORKERS=8
 
