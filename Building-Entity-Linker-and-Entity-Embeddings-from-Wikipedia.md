@@ -20,12 +20,6 @@ wget -P ${WIKIDATA_DATA_DIR} https://dumps.wikimedia.org/wikidatawiki/entities/l
 # Maximum number of worker processes
 MAX_WORKERS=8
 
-# Download the latest Wikipedia and Wikidata dumps
-mkdir -p ${WIKIPEDIA_DATA_DIR}
-wget -P ${WIKIPEDIA_DATA_DIR} https://dumps.wikimedia.org/enwiki/latest/enwiki-latest-pages-articles-multistream.xml.bz2
-mkdir -p ${WIKIDATA_DATA_DIR}
-wget -P ${WIKIDATA_DATA_DIR} https://dumps.wikimedia.org/wikidatawiki/entities/latest-all.json.bz2
-
 # Extract redirect mappings from Wikipedia
 python scripts/wikipedia/extract_wikipedia_redirects.py \
   --dump_file ${WIKIPEDIA_DATA_DIR}/enwiki-latest-pages-articles-multistream.xml.bz2 \
