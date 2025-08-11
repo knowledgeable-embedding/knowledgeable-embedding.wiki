@@ -36,6 +36,12 @@ python scripts/wikipedia_qa/preprocess_passages.py \
 ## Annotating Entities and Tokenizing Datasets
 
 ```bash
+# Directory to store the entity linker
+ENTITY_LINKER_DIR="data/entity_linker"
+
+# Hugging Face model name used as the base model
+BASE_MODEL_NAME="bert-base-uncased"
+
 for dataset_name in "nq" "trivia" "webquestions" "curatedtrec"; do
   python scripts/annotate_entities.py \
     --dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/queries_${dataset_name}_train \
@@ -80,7 +86,7 @@ python scripts/tokenize_dataset.py \
 ## Training
 
 ```bash
-export MODEL_OUTPUT_DIR="outputs"
+MODEL_OUTPUT_DIR="outputs"
 
 accelerate launch \
   --num_processes ${NUM_GPUS} \
@@ -108,7 +114,7 @@ accelerate launch \
 ## Evaluation
 
 ```bash
-export EMBEDDING_DIR=embeddings
+EMBEDDING_DIR=embeddings
 
 accelerate launch \
   --num_processes ${NUM_GPUS} \
