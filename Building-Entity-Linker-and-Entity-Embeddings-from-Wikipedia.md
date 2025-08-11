@@ -88,7 +88,7 @@ python scripts/build_dictionary_entity_linker.py \
   --max_workers ${MAX_WORKERS}
 ```
 
-## Building Entity Embeddings
+## Computing Entity Embeddings
 
 ```bash
 # Directory to store entity embeddings
@@ -106,7 +106,7 @@ MAX_EXAMPLES=128
 # Build the entity embeddings
 accelerate launch \
   --num_processes ${NUM_GPUS} \
-  scripts/build_entity_embeddings.py \
+  scripts/compute_entity_embeddings.py \
   --preprocessed_dataset_dir ${WIKIPEDIA_DATA_DIR}/preprocessed \
   --entity_reverse_index_file ${WIKIPEDIA_DATA_DIR}/entity_reverse_index.marisa \
   --model_name_or_path ${BASE_MODEL_NAME} \
