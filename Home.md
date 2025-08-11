@@ -1,6 +1,7 @@
 # Knowledgeable Embedding Wiki
 
 Welcome to the **Knowledgeable Embedding** Wiki.
+
 Here you will find instructions and references for building, training, and evaluating models that inject dynamically updatable entity knowledge into embeddings to enhance retrieval-augmented generation (RAG).
 
 ## Contents
