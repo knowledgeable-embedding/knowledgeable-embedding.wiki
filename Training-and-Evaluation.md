@@ -36,6 +36,9 @@ python scripts/wikipedia_qa/preprocess_passages.py \
 ## Annotating Entities and Tokenizing Datasets
 
 ```bash
+# Directory to store Wikipedia data
+WIKIPEDIA_DATA_DIR="data/wikipedia"
+
 # Directory to store the entity linker
 ENTITY_LINKER_DIR="data/entity_linker"
 
