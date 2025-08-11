@@ -109,7 +109,7 @@ NUM_GPUS=4
 # Maximum number of examples per entity used to compute embeddings
 MAX_EXAMPLES=128
 
-# Build the entity embeddings
+# Compute the entity embeddings
 accelerate launch \
   --num_processes ${NUM_GPUS} \
   scripts/compute_entity_embeddings.py \
