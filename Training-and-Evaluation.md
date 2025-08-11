@@ -3,6 +3,7 @@ The training and evaluation of KPR also depend on the preprocessed data generate
 ## Preprocessing Datasets
 
 ```bash
+# Directory to store Wikipedia QA data
 WIKIPEDIA_QA_DATA_DIR=data/wikipedia_qa
 
 bash scripts/wikipedia_qa/download.sh
@@ -89,6 +90,7 @@ python scripts/tokenize_dataset.py \
 ## Training
 
 ```bash
+# Directory to store training outputs
 MODEL_OUTPUT_DIR="outputs"
 
 accelerate launch \
@@ -117,6 +119,7 @@ accelerate launch \
 ## Evaluation
 
 ```bash
+# Directory to store embeddings
 EMBEDDING_DIR=embeddings
 
 accelerate launch \
