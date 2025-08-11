@@ -1,3 +1,5 @@
+This page provides instructions for constructing an entity linker and entity embeddings from Wikipedia and Wikidata dumps.
+
 ## Downloading Wikipedia and Wikidata
 
 ```bash
