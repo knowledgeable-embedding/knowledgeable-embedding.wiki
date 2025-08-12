@@ -151,6 +151,7 @@ accelerate launch \
 # Directory to store embeddings
 EMBEDDING_DIR=embeddings
 
+# Encode all passages into embeddings using the trained model
 accelerate launch \
   --num_processes ${NUM_GPUS} \
   --num_machines 1 \
@@ -160,7 +161,9 @@ accelerate launch \
   --output_dir "${EMBEDDING_DIR}/passages" \
   --max_len 256
 
+# For each dataset, encode queries and run evaluation
 for dataset_name in "nq" "trivia" "entity_questions"; do
+  # Encode queries for the test set
   accelerate launch \
     --num_processes ${NUM_GPUS} \
     --num_machines 1 \
@@ -170,6 +173,7 @@ for dataset_name in "nq" "trivia" "entity_questions"; do
     --output_dir ${EMBEDDING_DIR}/queries_${dataset_name}_test \
     --max_len 32
 
+  # Evaluate retrieval performance
   python scripts/evaluate.py \
     --query_embedding_file "${EMBEDDING_DIR}/queries_${dataset_name}_test/embeddings_*.pt" \
     --passage_embedding_file "${EMBEDDING_DIR}/passages/embeddings_*.pt" \
