@@ -128,7 +128,7 @@ accelerate launch \
   --use_deepspeed \
   --zero_stage 3 \
   --mixed_precision fp16 \
-  src/kembed/bi_encoder/train.py \
+  src/kembed/train.py \
   --fp16 \
   --output_dir ${MODEL_OUTPUT_DIR} \
   --per_device_train_batch_size 16 \
