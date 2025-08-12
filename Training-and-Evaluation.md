@@ -148,7 +148,7 @@ accelerate launch \
   --passage_dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/tokenized/passages
 ```
 
-## Uploading Model to Hugging Face Hub
+## Uploading Model and Tokenizer to Hugging Face Hub
 
 ```bash
 # Hugging Face repository ID for pushing the model and tokenizer
