@@ -106,9 +106,22 @@ python scripts/tokenize_dataset.py \
 ## Training
 
 ```bash
+# Directory to store entity embeddings
+ENTITY_EMBEDDING_DIR="data/entity_embeddings"
+
+# Directory to store Wikipedia data
+WIKIPEDIA_DATA_DIR="data/wikipedia"
+
 # Directory to store training outputs
 MODEL_OUTPUT_DIR="outputs"
 
+# Number of GPUs used to compute entity embeddings
+NUM_GPUS=8
+
+# Launch distributed training using Accelerate with DeepSpeed ZeRO stage 3.  
+# This command trains with mixed precision (fp16) on multiple GPUs, using precomputed entity embeddings and vocabulary.  
+# Training datasets include tokenized queries and passages built above.
+# Checkpoints and logs are saved to the specified output directory.
 accelerate launch \
   --num_processes ${NUM_GPUS} \
   --num_machines 1 \
