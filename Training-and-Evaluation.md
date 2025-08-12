@@ -154,6 +154,7 @@ accelerate launch \
 # Hugging Face repository ID for pushing the model and tokenizer
 HF_REPO_ID="user/model_name"
 
+# Directory to store the tokenizer
 TOKENIZER_DIR=${MODEL_OUTPUT_DIR}/tokenizer
 
 # Push the model to the Hugging Face Hub.
