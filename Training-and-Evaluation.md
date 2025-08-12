@@ -6,29 +6,37 @@ The training and evaluation of KPR also depend on the preprocessed data generate
 # Directory to store Wikipedia QA data
 WIKIPEDIA_QA_DATA_DIR=data/wikipedia_qa
 
+# Download the Wikipedia QA datasets
 bash scripts/wikipedia_qa/download.sh
 
+# Build training datasets and preprocess training queries for
+# the Natural Questions, TriviaQA, WebQuestions, and CuratedTREC datasets
 for dataset_name in "nq" "trivia" "webquestions" "curatedtrec"; do
+  # Build training dataset
   python scripts/wikipedia_qa/build_training_dataset.py \
     --dataset_file ${WIKIPEDIA_QA_DATA_DIR}/biencoder-${dataset_name}-train.json \
     --output_dir ${WIKIPEDIA_QA_DATA_DIR}/train_${dataset_name} \
     --top_positive_only
 
+  # Preprocess training queries
   python scripts/wikipedia_qa/preprocess_queries.py \
     --dataset_file ${WIKIPEDIA_QA_DATA_DIR}/biencoder-${dataset_name}-train.json \
     --output_dir ${WIKIPEDIA_QA_DATA_DIR}/queries_${dataset_name}_train
 done
 
+# Preprocess test queries for the Natural Questions and TriviaQA datasets
 for dataset_name in "nq" "trivia"; do
   python scripts/wikipedia_qa/preprocess_test_queries.py \
     --dataset_file ${WIKIPEDIA_QA_DATA_DIR}/${dataset_name}-test.qa.csv \
     --output_dir ${WIKIPEDIA_QA_DATA_DIR}/queries_${dataset_name}_test
 done
 
+# Preprocess queries for the EntityQuestions test set
 python scripts/wikipedia_qa/preprocess_entity_questions.py \
   --dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/entity_questions/test \
   --output_dir ${WIKIPEDIA_QA_DATA_DIR}/queries_entity_questions_test
 
+# Preprocess passages from the Wikipedia corpus
 python scripts/wikipedia_qa/preprocess_passages.py \
   --passages_file ${WIKIPEDIA_QA_DATA_DIR}/psgs_w100.tsv \
   --output_dir ${WIKIPEDIA_QA_DATA_DIR}/passages
@@ -46,13 +54,16 @@ ENTITY_LINKER_DIR="data/entity_linker"
 # Hugging Face model name used as the base model
 BASE_MODEL_NAME="bert-base-uncased"
 
+# Annotate entities and tokenize training queries for each dataset
 for dataset_name in "nq" "trivia" "webquestions" "curatedtrec"; do
+  # Annotate entities in the training queries
   python scripts/annotate_entities.py \
     --dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/queries_${dataset_name}_train \
     --output_dir ${WIKIPEDIA_QA_DATA_DIR}/annotated/queries_${dataset_name}_train \
     --entity_linker dictionary \
     --dictionary_path ${ENTITY_LINKER_DIR}
-  
+
+  # Tokenize annotated training queries
   python scripts/tokenize_dataset.py \
     --preprocessed_dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/annotated/queries_${dataset_name}_train \
     --output_dir ${WIKIPEDIA_QA_DATA_DIR}/tokenized/queries_${dataset_name}_train \
@@ -60,13 +71,16 @@ for dataset_name in "nq" "trivia" "webquestions" "curatedtrec"; do
     --entity_vocab_file ${WIKIPEDIA_DATA_DIR}/entity_vocab.tsv
 done
 
+# Annotate entities and tokenize test queries for each dataset
 for dataset_name in "nq" "trivia" "entity_questions"; do
+  # Annotate entities in the test queries
   python scripts/annotate_entities.py \
     --dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/queries_${dataset_name}_test \
     --output_dir ${WIKIPEDIA_QA_DATA_DIR}/annotated/queries_${dataset_name}_test \
     --entity_linker dictionary \
     --dictionary_path ${ENTITY_LINKER_DIR}
-  
+
+  # Tokenize annotated test queries
   python scripts/tokenize_dataset.py \
     --preprocessed_dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/annotated/queries_${dataset_name}_test \
     --output_dir ${WIKIPEDIA_QA_DATA_DIR}/tokenized/queries_${dataset_name}_test \
@@ -74,12 +88,14 @@ for dataset_name in "nq" "trivia" "entity_questions"; do
     --entity_vocab_file ${WIKIPEDIA_DATA_DIR}/entity_vocab.tsv
 done
 
+# Annotate entities in passages
 python scripts/annotate_entities.py \
   --dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/passages \
   --output_dir ${WIKIPEDIA_QA_DATA_DIR}/annotated/passages \
   --entity_linker dictionary \
   --dictionary_path ${ENTITY_LINKER_DIR}
 
+# Tokenize annotated passages
 python scripts/tokenize_dataset.py \
   --preprocessed_dataset_dir ${WIKIPEDIA_QA_DATA_DIR}/annotated/passages \
   --output_dir ${WIKIPEDIA_QA_DATA_DIR}/tokenized/passages \
