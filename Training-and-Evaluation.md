@@ -115,9 +115,6 @@ WIKIPEDIA_DATA_DIR="data/wikipedia"
 # Directory to store training outputs
 MODEL_OUTPUT_DIR="outputs"
 
-# Hugging Face model name used to compute entity embeddings
-BASE_MODEL_NAME="bert-base-uncased"
-
 # Number of GPUs used to compute entity embeddings
 NUM_GPUS=8
 
