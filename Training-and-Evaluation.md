@@ -166,6 +166,7 @@ python scripts/build_hf_tokenizer.py \
   --output_dir ${TOKENIZER_DIR} \
   --entity_linker_dir ${ENTITY_LINKER_DIR} \
   --entity_embedding_dir ${ENTITY_EMBEDDING_DIR} \
+  --entity_vocab_file ${WIKIPEDIA_DATA_DIR}/entity_vocab.tsv \
   --hf_repo_id ${HF_REPO_ID}
 ```
 
