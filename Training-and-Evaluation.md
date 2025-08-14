@@ -1,4 +1,4 @@
-The training and evaluation of KPR also depend on the preprocessed data generated in the [Building Entity Linker and Entity Embeddings from Wikipedia](https://github.com/knowledgeable-embedding/knowledgeable-embedding/wiki/Building-Entity-Linker-and-Entity-Embeddings-from-Wikipedia) page.
+The training and evaluation also depend on the preprocessed data generated in the [Building Entity Linker and Entity Embeddings from Wikipedia](https://github.com/knowledgeable-embedding/knowledgeable-embedding/wiki/Building-Entity-Linker-and-Entity-Embeddings-from-Wikipedia) page.
 
 ## Preprocessing Datasets
 
