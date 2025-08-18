@@ -1,5 +1,7 @@
 We highlight four key components of this toolkit: the entity linker, entity embeddings, the knowledgeable tokenizer, and the context-entity attention layer. See [our paper](https://arxiv.org/abs/2507.03922) for further details.
 
+[The architecture of Knowledgeable Embedding](https://github.com/knowledgeable-embedding/knowledgeable-embedding/raw/main/resources/architecture.png)
+
 ## Entity Linker
 
 The entity linker detects entities mentioned in the input text using dictionary-based string matching. The dictionary consists of entity names (e.g., "Apple") and their possible referent entities (e.g., *Apple Inc.* and *Apple (food)*). We tokenize text using the lightweight English tokenizer provided by the SpaCy library and extract entity names by matching n-grams against the dictionary. For ambiguous names, we do not disambiguate to a single entity but instead include all possible candidates.
