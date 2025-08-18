@@ -2,7 +2,7 @@ The following figure illustrates the architecture of this toolkit.
 
 ![The architecture of Knowledgeable Embedding](https://github.com/knowledgeable-embedding/knowledgeable-embedding/raw/main/resources/architecture.png)
 
-We highlight four key components of this toolkit: the entity linker, entity embeddings, the knowledgeable tokenizer, and the context-entity attention layer. For further details, see [our paper](https://arxiv.org/abs/2507.03922).
+We highlight four key components in the figure: the entity linker, entity embeddings, the knowledgeable tokenizer, and the context-entity attention layer. For further details, see [our paper](https://arxiv.org/abs/2507.03922).
 
 ## Entity Linker
 
