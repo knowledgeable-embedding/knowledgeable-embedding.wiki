@@ -14,7 +14,7 @@ The total size of these embeddings is typically large. For example, embeddings b
 
 ## Knowledgeable Tokenizer
 
-The Knowledgeable Tokenizer is a Hugging Face-compatible tokenizer that includes an entity linker and entity embeddings. It automatically detects entities mentioned in the input text and outputs their corresponding entity embeddings along with the usual tokenization data.  
+The Knowledgeable Tokenizer is a Hugging Face-compatible tokenizer that combines BERT’s tokenizer, an entity linker, and entity embeddings. It automatically detects entities mentioned in the input text and outputs their corresponding entity embeddings along with the usual tokenization data.
 
 The entity knowledge injected into embeddings can be updated by building a new tokenizer with updated entity embeddings and an entity linker.
 
