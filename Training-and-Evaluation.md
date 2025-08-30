@@ -184,7 +184,7 @@ for dataset_name in "nq" "trivia" "entity_questions"; do
 done
 ```
 
-## Uploading Model and Tokenizer to Hugging Face Hub
+## Uploading Model to Hugging Face Hub
 
 ```bash
 # Hugging Face repository ID for pushing the model and tokenizer
