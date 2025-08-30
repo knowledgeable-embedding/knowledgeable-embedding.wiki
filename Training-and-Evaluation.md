@@ -190,9 +190,6 @@ done
 # Hugging Face repository ID for pushing the model and tokenizer
 HF_REPO_ID="user/model_name"
 
-# Directory to store the tokenizer
-TOKENIZER_DIR=${MODEL_OUTPUT_DIR}/tokenizer
-
 # Build and push the model to the Hugging Face Hub.
 # To keep the model private, add the --private flag.
 python scripts/build_hf_model.py \
@@ -200,7 +197,6 @@ python scripts/build_hf_model.py \
   --entity_linker_dir ${ENTITY_LINKER_DIR} \
   --entity_embedding_dir ${ENTITY_EMBEDDING_DIR} \
   --entity_vocab_file ${WIKIPEDIA_DATA_DIR}/entity_vocab.tsv \
-  --output_dir ${TOKENIZER_DIR} \
   --hf_repo_id ${HF_REPO_ID}
 ```
 
